@@ -1,0 +1,172 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum SubscriptionTier {
+  STARTER
+  GROWTH
+  AGENCY_PRO
+}
+
+enum AutomationType {
+  COMMENT_TO_DM
+  KEYWORD_REPLY
+  AI_AGENT
+}
+
+enum AutomationStatus {
+  ACTIVE
+  PAUSED
+}
+
+enum SenderType {
+  USER
+  BOT
+  HUMAN
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PENDING
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  SUCCESS
+  FAILED
+  PENDING
+}
+
+model User {
+  id               String            @id @default(uuid())
+  email            String            @unique
+  name             String?
+  avatarUrl        String?
+  subscriptionTier SubscriptionTier  @default(STARTER)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  
+  accounts         InstagramAccount[]
+  subscriptions    Subscription[]
+  payments         Payment[]
+
+  @@map("users")
+}
+
+model InstagramAccount {
+  id                   String           @id @default(uuid())
+  userId               String
+  username             String
+  instagramId          String           @unique // Meta's Instagram Professional Account ID
+  facebookPageId       String           @unique // Linked FB Page ID
+  accessToken          String           // Encrypted Instagram graph API access token
+  isConnected          Boolean          @default(true)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  user                 User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  automations          Automation[]
+  conversations        Conversation[]
+  analyticsEvents      AnalyticsEvent[]
+
+  @@map("instagram_accounts")
+}
+
+model Automation {
+  id                 String           @id @default(uuid())
+  instagramAccountId String
+  userId             String
+  type               AutomationType
+  name               String
+  status             AutomationStatus @default(ACTIVE)
+  triggerKeyword     String?          // e.g. "GROW" (case-insensitive) for comment/DM
+  dmMessageTemplate  String?          // Static reply template
+  aiPrompt           String?          // Custom instruction for AI Agent
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  instagramAccount   InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
+
+  @@map("automations")
+}
+
+model Conversation {
+  id                 String           @id @default(uuid())
+  instagramAccountId String
+  externalUserId     String           // Instagram User ID of the customer
+  username           String?          // Instagram username of the customer
+  status             String           @default("ACTIVE") // ACTIVE, HANDOVER (paused for 24h)
+  handoverExpiresAt  DateTime?        // Time when the human handover expires and AI resumes
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  instagramAccount   InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
+  messages           Message[]
+
+  @@unique([instagramAccountId, externalUserId])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  senderType     SenderType
+  content        String
+  timestamp      DateTime     @default(now())
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
+
+model Subscription {
+  id                    String             @id @default(uuid())
+  userId                String
+  razorpaySubscriptionId String             @unique
+  status                SubscriptionStatus @default(PENDING)
+  planId                String
+  startAt               DateTime?
+  expireAt              DateTime?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  user                  User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments              Payment[]
+
+  @@map("subscriptions")
+}
+
+model Payment {
+  id                 String        @id @default(uuid())
+  userId             String
+  subscriptionId     String?
+  razorpayPaymentId  String        @unique
+  amount             Int           // Amount in paise (e.g. 50000 = Rs 500)
+  status             PaymentStatus @default(PENDING)
+  signatureVerified  Boolean       @default(false)
+  createdAt          DateTime      @default(now())
+
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription       Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@map("payments")
+}
+
+model AnalyticsEvent {
+  id                 String           @id @default(uuid())
+  instagramAccountId String
+  type               String           // "COMMENT", "DM", "LEAD_CAPTURED", "REPLY_SENT", "HANDOVER"
+  metadata           Json?            // Extra event parameters (e.g., Reel ID, Comment content, conversion status)
+  createdAt          DateTime         @default(now())
+
+  instagramAccount   InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
+
+  @@map("analytics_events")
+}
