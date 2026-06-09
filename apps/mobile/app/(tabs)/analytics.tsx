@@ -68,9 +68,9 @@ export default function AnalyticsScreen() {
           {/* Simple custom rendered chart bars */}
           <View style={styles.barChart}>
             {data.chartData?.map((day: any, index: number) => {
-              const maxVal = Math.max(...data.chartData.map((d: any) => d.comments));
-              const commentsHeight = `${(day.comments / maxVal) * 100}%`;
-              const autoHeight = `${(day.automated / maxVal) * 100}%`;
+              const maxVal = Math.max(...data.chartData.map((d: any) => d.comments)) || 1;
+              const commentsHeight = `${(day.comments / maxVal) * 100}%` as any;
+              const autoHeight = `${(day.automated / maxVal) * 100}%` as any;
 
               return (
                 <View key={index} style={styles.chartCol}>

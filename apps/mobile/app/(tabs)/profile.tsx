@@ -96,8 +96,8 @@ export default function ProfileScreen() {
             key={acct.id}
             title={`@${acct.username}`}
             description={acct.isConnected ? 'Monitoring active' : 'Disconnected'}
-            left={(props) => <List.Icon {...props} icon="instagram" color={COLORS.primary} />}
-            right={(props) => (
+            left={(props: any) => <List.Icon {...props} icon="instagram" color={COLORS.primary} />}
+            right={(props: any) => (
               <Text style={[styles.statusText, acct.isConnected ? styles.activeText : styles.inactiveText]}>
                 {acct.isConnected ? 'Connected' : 'Offline'}
               </Text>
@@ -126,7 +126,7 @@ export default function ProfileScreen() {
         <List.Item
           title="Current Subscription"
           description={`Active Tier: ${user?.subscriptionTier || 'STARTER'}`}
-          left={(props) => <List.Icon {...props} icon={() => <CreditCard size={20} color={COLORS.secondary} />} />}
+          left={(props: any) => <List.Icon {...props} icon={() => <CreditCard size={20} color={COLORS.secondary} />} />}
         />
         <Divider style={styles.divider} />
         <View style={styles.plansContainer}>

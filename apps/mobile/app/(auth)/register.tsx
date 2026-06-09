@@ -7,7 +7,7 @@ import { useAuthStore } from '../../src/stores/auth-store';
 
 export default function RegisterScreen() {
   const router = useRouter();
-  const setSession = useAuthStore((state) => state.setSession);
+  const setSession = useAuthStore((state: any) => state.setSession);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -64,7 +64,7 @@ export default function RegisterScreen() {
           <TextInput
             label="Full Name"
             value={name}
-            onChangeText={(t) => { setName(t); setError(''); }}
+            onChangeText={(t: string) => { setName(t); setError(''); }}
             mode="outlined"
             style={styles.input}
             textColor="#fff"
@@ -73,7 +73,7 @@ export default function RegisterScreen() {
           <TextInput
             label="Email Address"
             value={email}
-            onChangeText={(t) => { setEmail(t); setError(''); }}
+            onChangeText={(t: string) => { setEmail(t); setError(''); }}
             mode="outlined"
             keyboardType="email-address"
             autoCapitalize="none"
@@ -84,7 +84,7 @@ export default function RegisterScreen() {
           <TextInput
             label="Password"
             value={password}
-            onChangeText={(t) => { setPassword(t); setError(''); }}
+            onChangeText={(t: string) => { setPassword(t); setError(''); }}
             mode="outlined"
             secureTextEntry
             autoCapitalize="none"

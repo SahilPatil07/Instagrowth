@@ -80,7 +80,7 @@ export default function InboxScreen() {
       timestamp: new Date().toISOString(),
     };
 
-    setMessages(prev => [...prev, newMsg]);
+    setMessages((prev: any[]) => [...prev, newMsg]);
 
     try {
       await apiClient.post(`/conversations/${selectedConvo.id}/messages`, {
@@ -88,14 +88,14 @@ export default function InboxScreen() {
       });
       
       // Update selected convo status dynamically
-      setSelectedConvo(prev => ({ ...prev, status: 'HANDOVER' }));
+      setSelectedConvo((prev: any) => ({ ...prev, status: 'HANDOVER' }));
       
       // Fetch threads list in background to sync latest status
       fetchConversations();
     } catch (err) {
       // Mock echo reply in dev mockup mode
       setTimeout(() => {
-        setMessages(prev => [
+        setMessages((prev: any[]) => [
           ...prev,
           {
             id: `msg_echo_${Date.now()}`,
@@ -116,7 +116,7 @@ export default function InboxScreen() {
     const isCurrentlyHandover = selectedConvo.status === 'HANDOVER';
     const nextStatus = isCurrentlyHandover ? 'ACTIVE' : 'HANDOVER';
     
-    setSelectedConvo(prev => ({ ...prev, status: nextStatus }));
+    setSelectedConvo((prev: any) => ({ ...prev, status: nextStatus }));
 
     try {
       if (nextStatus === 'HANDOVER') {

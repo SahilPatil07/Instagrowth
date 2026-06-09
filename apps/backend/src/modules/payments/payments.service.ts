@@ -224,7 +224,7 @@ export class PaymentsService {
           });
 
           // Sync user subscription tier matching config
-          let matchedTier = SubscriptionTier.STARTER;
+          let matchedTier: SubscriptionTier = SubscriptionTier.STARTER;
           if (amount >= PLANS_CONFIG.AGENCY_PRO.amount) {
             matchedTier = SubscriptionTier.AGENCY_PRO;
           } else if (amount >= PLANS_CONFIG.GROWTH.amount) {

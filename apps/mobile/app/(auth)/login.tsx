@@ -7,7 +7,7 @@ import { useAuthStore } from '../../src/stores/auth-store';
 
 export default function LoginScreen() {
   const router = useRouter();
-  const setSession = useAuthStore((state) => state.setSession);
+  const setSession = useAuthStore((state: any) => state.setSession);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -64,7 +64,7 @@ export default function LoginScreen() {
           <TextInput
             label="Email Address"
             value={email}
-            onChangeText={(t) => { setEmail(t); setError(''); }}
+            onChangeText={(t: string) => { setEmail(t); setError(''); }}
             mode="outlined"
             keyboardType="email-address"
             autoCapitalize="none"
@@ -75,7 +75,7 @@ export default function LoginScreen() {
           <TextInput
             label="Password"
             value={password}
-            onChangeText={(t) => { setPassword(t); setError(''); }}
+            onChangeText={(t: string) => { setPassword(t); setError(''); }}
             mode="outlined"
             secureTextEntry
             autoCapitalize="none"

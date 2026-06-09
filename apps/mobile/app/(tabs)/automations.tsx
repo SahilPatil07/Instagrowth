@@ -57,10 +57,8 @@ export default function AutomationsScreen() {
     );
 
     try {
-      await apiClient.prisma.automation.update({
-        where: { id },
-        data: { status: nextStatus }
-      });
+      // FIXED: Use correct REST PATCH endpoint instead of apiClient.prisma
+      await apiClient.patch(`/automations/${id}`, { status: nextStatus });
     } catch (err) {
       // Revert if API failed or ignore in dev mockup
     }
